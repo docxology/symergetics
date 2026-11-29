@@ -21,7 +21,7 @@ Affiliation recorded in the source: Active Inference Institute.
 
 ## Paper Structure
 
-The renderer loads twelve numbered source sections in order:
+The native ReportLab renderer reads these twelve numbered sections in order:
 
 1. [Title and historical metadata](00_title.md)
 2. [Abstract](01_abstract.md)
@@ -35,6 +35,9 @@ The renderer loads twelve numbered source sections in order:
 10. [Proposed research applications](09_research_applications.md)
 11. [Open questions](10_ongoing_questions_inquiries.md)
 12. [Conclusion and declarations](11_conclusion.md)
+
+The pinned Template build also reads the [References section](99_references.md)
+and uses the [BibTeX bibliography](references.bib).
 
 ## Quick Start
 
