@@ -58,6 +58,8 @@ def triangle_area(triangles):
 def test_plotly_and_matplotlib_emit_complete_nondegenerate_surface(factory, count, area):
     pytest.importorskip('plotly')
     plt = pytest.importorskip('matplotlib.pyplot')
+    proj3d = pytest.importorskip('mpl_toolkits.mplot3d.proj3d')
+    paths = pytest.importorskip('matplotlib.path')
     model = factory()
     traces, _ = plotly_artifact(plot_polyhedron(model, backend='plotly'))
     mesh = next(t for t in traces if t['type'] == 'mesh3d')
@@ -73,9 +75,21 @@ def test_plotly_and_matplotlib_emit_complete_nondegenerate_surface(factory, coun
         ax = fig.add_subplot(projection='3d')
         vertices, _ = _polyhedron_frame(model)
         _draw_polyhedron(ax, model, vertices, show_edges=False, show_vertices=False)
-        actual = ax.collections[0]._vec[:3].T.reshape(-1, 3, 3)
-        np.testing.assert_allclose(actual, triangles)
-        assert triangle_area(actual) == pytest.approx(area)
+        _fit_3d(ax, vertices)
+        # Compare drawn faces across two views using the independent Plotly mesh.
+        for elevation, azimuth in ((23, 31), (37, 117)):
+            ax.view_init(elev=elevation, azim=azimuth)
+            fig.canvas.draw()
+            px, py, _ = proj3d.proj_transform(*triangles.reshape(-1, 3).T, ax.get_proj())
+            expected = np.column_stack((px, py)).reshape(count, 6)
+            actual = np.asarray([
+                path.vertices[path.codes != paths.Path.CLOSEPOLY]
+                for path in ax.collections[0].get_paths()
+            ])
+            assert actual.shape == (count, 3, 2)
+            assert sorted(map(tuple, np.round(actual.reshape(count, 6), 12))) == sorted(
+                map(tuple, np.round(expected, 12))
+            )
     finally:
         plt.close(fig)
 

@@ -19,9 +19,10 @@ arithmetic, quadray/IVM coordinates, polyhedra, number-pattern experiments
 
 `symergetics` is not on PyPI. Choose a development checkout or a wheel
 downloaded from [GitHub Releases](https://github.com/docxology/symergetics/releases).
-The repository's `.python-version` selects Python 3.15 by default. Select
-Python 3.13 explicitly for the locked scientific workflow below. The current
-lock's NumPy version has no Python 3.15 wheel.
+The repository's `.python-version` selects Python 3.15 by default.
+The locked scientific and test extras also support Python 3.14. The
+commands below select Python 3.13 to match the documented scientific
+and manuscript workflows.
 
 From a checkout:
 
