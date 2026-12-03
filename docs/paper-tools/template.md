@@ -1,6 +1,11 @@
 # Pinned Template render
 
-Use a clean checkout with the tracked publication images under `output/publication/1.4.0/`. The preparation script checks exact arithmetic and quadray results against fixed examples, copies the ten retained images, and stages the canonical authored sections for both formats. It writes to fresh output directories, leaving the native ReportLab source and historical deposits intact.
+Use a clean Git checkout with the tracked publication images under
+`output/publication/1.4.0/`. Stage 04 reads Git metadata to bind its report to
+the input revision. The preparation script checks exact arithmetic and quadray
+results against fixed examples, copies the ten retained images, and stages the
+canonical authored sections for both formats. It writes to fresh output
+directories, leaving the native ReportLab source and historical deposits intact.
 
 ```sh
 uv sync --locked --python 3.13 --extra scientific
