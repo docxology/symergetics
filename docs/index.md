@@ -50,8 +50,9 @@ These guides discuss motivations or proposals, not additional installed APIs:
 
 ## Related
 
-The separate [paper pipeline](../paper/) and
-[manuscript status](manuscript/MANUSCRIPT_STATUS.md) describe manuscript work.
+The [manuscript tooling guides](paper-tools/README.md),
+[paper pipeline](../paper/), and [manuscript status](manuscript/MANUSCRIPT_STATUS.md)
+cover authoring, rendering, and publication status.
 The root [README](../README.md) and [orchestrator](../run.py) describe package
 entry points and their output side effects. Generated output is not current-run
 evidence merely because a file exists.
