@@ -60,7 +60,7 @@ def main():
             text = SECTION.sub(lambda item: f"# {item[1]} {{#{anchors[section.name]}}}", text, count=1)
         text = LINK.sub(
             lambda item: (
-                f"](index.html#{item[2] or anchors[item[1]]})"
+                f"](#{item[2] or anchors[item[1]]})"
                 if item[1] in anchors
                 else f"](https://github.com/docxology/symergetics/blob/main/"
                 f"{(SOURCE / item[1]).resolve().relative_to(ROOT).as_posix()}"
