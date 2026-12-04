@@ -8,7 +8,8 @@ exports JSON, CSV and Markdown. See [API reference](../../docs/api/index.md).
 `decimal_to_fraction(decimal_str)` parses an exact decimal string.
 Despite its name, `float_to_exact_rational(value, max_denominator=1000000)`
 limits the denominator: it approximates the supplied binary float rather than
-recovering an intended decimal. `rational_to_float(...)` is a float boundary.
+recovering an intended decimal. `best_rational_approximation` uses the same
+nearest-fraction rule and respects the supplied denominator limit. `rational_to_float(...)` is a float boundary.
 `xyz_to_quadray(...)` delegates to nearest-lattice `QuadrayCoordinate.from_xyz`;
 `quadray_to_xyz(...)` delegates to its float embedding. Neither creates four
 independent Euclidean axes; see [core contracts](../core/README.md).
