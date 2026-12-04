@@ -220,8 +220,7 @@ def best_rational_approximation(value: float,
     """
     Find the best rational approximation to a real number.
 
-    Uses continued fraction convergents to find the optimal approximation
-    within the specified maximum denominator.
+    Applies the same denominator limit as float_to_exact_rational.
 
     Args:
         value: Real number to approximate
@@ -230,24 +229,7 @@ def best_rational_approximation(value: float,
     Returns:
         SymergeticsNumber: Best rational approximation
     """
-    terms = continued_fraction_approximation(value, 20)
-    convergents = convergents_from_continued_fraction(terms)
-
-    best_approx = SymergeticsNumber(0)
-    best_error = float('inf')
-
-    for num, den in convergents:
-        if den > max_denominator:
-            continue
-
-        approx = SymergeticsNumber(num, den)
-        error = abs(float(approx.value) - value)
-
-        if error < best_error:
-            best_error = error
-            best_approx = approx
-
-    return best_approx
+    return float_to_exact_rational(value, max_denominator)
 
 
 def format_as_mixed_number(rational: Union[SymergeticsNumber, Fraction]) -> str:

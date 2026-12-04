@@ -132,9 +132,9 @@ class TestContinuedFractions:
 
     def test_best_rational_approximation(self):
         """Test best rational approximation."""
-        # Should find 22/7 for π
-        approx = best_rational_approximation(math.pi, max_denominator=100)
-        assert abs(float(approx.value) - math.pi) < 0.01
+        assert best_rational_approximation(math.pi, 100).value == Fraction(311, 99)
+        assert best_rational_approximation(0.4, 3).value == Fraction(1, 3)
+        assert best_rational_approximation(-0.4, 3).value == Fraction(-1, 3)
 
 
 class TestFormatting:
