@@ -26,6 +26,7 @@ These identify archived records, not evidence that current main is a release.
 - [Glossary: API versus conceptual terms](glossary-terminology.md).
 - [Advanced numerical and surface boundaries](advanced-topics-deep-dive.md).
 - [Package architecture](architecture/index.md).
+- [Documentation figures](figures/README.md).
 - [Arrays, notebooks and external consumers](integration-guides-platforms.md).
 
 ## Operations and contribution
