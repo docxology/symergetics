@@ -19,7 +19,7 @@ correctness of an arbitrary extension.
 | Prime products | [computation/primorials.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/primorials.py) | Prime-bounded primorials, powers of 1001 and binomial-block checks |
 | Digit patterns | [computation/palindromes.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/palindromes.py) | Representation-dependent number-pattern utilities |
 | Analysis | [computation/analysis.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/analysis.py) | Mathematical analysis helpers; inspect individual numerical methods |
-| Visualization | [visualization](../../symergetics/visualization) | Geometric and mathematical plots and output handling |
+| Visualization | [visualization](https://github.com/docxology/symergetics/tree/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/visualization) | Geometric and mathematical plots and output handling |
 | Conversion | [utils/conversion.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/utils/conversion.py) | Conversion helpers and their own numeric policies |
 
 This replaces descriptions of unimplemented `patterns`, `complexity`,
