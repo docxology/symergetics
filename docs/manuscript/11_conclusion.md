@@ -61,7 +61,7 @@ inspiration is distinct from independent validation of this implementation.
 
 Code, examples and documentation are available in the
 [repository](https://github.com/docxology/symergetics), subject to the
-[Apache 2.0 license](../../LICENSE). No empirical application dataset is supplied
+[Apache 2.0 license](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/LICENSE). No empirical application dataset is supplied
 by this manuscript. For the deposited paper, use the metadata at
 [DOI 10.5281/zenodo.17114390](https://doi.org/10.5281/zenodo.17114390); a local
 source correction does not imply an updated deposit.

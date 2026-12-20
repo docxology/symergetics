@@ -12,15 +12,15 @@ correctness of an arbitrary extension.
 
 | Area | Source | Responsibility |
 | --- | --- | --- |
-| Arithmetic | [core/numbers.py](../../symergetics/core/numbers.py) | Fraction-backed numbers, roots and rational approximations |
-| Coordinates | [core/coordinates.py](../../symergetics/core/coordinates.py) | Integer quadrays, embedding, nearest-site inversion and exact metrics |
-| Constants | [core/constants.py](../../symergetics/core/constants.py) | Named rational values and approximation tables |
-| Solid geometry | [geometry/polyhedra.py](../../symergetics/geometry/polyhedra.py) | Declared topology, live volume, area and centers |
-| Prime products | [computation/primorials.py](../../symergetics/computation/primorials.py) | Prime-bounded primorials, powers of 1001 and binomial-block checks |
-| Digit patterns | [computation/palindromes.py](../../symergetics/computation/palindromes.py) | Representation-dependent number-pattern utilities |
-| Analysis | [computation/analysis.py](../../symergetics/computation/analysis.py) | Mathematical analysis helpers; inspect individual numerical methods |
-| Visualization | [visualization](../../symergetics/visualization) | Geometric and mathematical plots and output handling |
-| Conversion | [utils/conversion.py](../../symergetics/utils/conversion.py) | Conversion helpers and their own numeric policies |
+| Arithmetic | [core/numbers.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/numbers.py) | Fraction-backed numbers, roots and rational approximations |
+| Coordinates | [core/coordinates.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/coordinates.py) | Integer quadrays, embedding, nearest-site inversion and exact metrics |
+| Constants | [core/constants.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/constants.py) | Named rational values and approximation tables |
+| Solid geometry | [geometry/polyhedra.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/geometry/polyhedra.py) | Declared topology, live volume, area and centers |
+| Prime products | [computation/primorials.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/primorials.py) | Prime-bounded primorials, powers of 1001 and binomial-block checks |
+| Digit patterns | [computation/palindromes.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/palindromes.py) | Representation-dependent number-pattern utilities |
+| Analysis | [computation/analysis.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/analysis.py) | Mathematical analysis helpers; inspect individual numerical methods |
+| Visualization | [visualization](https://github.com/docxology/symergetics/tree/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/visualization) | Geometric and mathematical plots and output handling |
+| Conversion | [utils/conversion.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/utils/conversion.py) | Conversion helpers and their own numeric policies |
 
 This replaces descriptions of unimplemented `patterns`, `complexity`,
 `optimization`, engineering-analysis and automatic analyzer-registration
