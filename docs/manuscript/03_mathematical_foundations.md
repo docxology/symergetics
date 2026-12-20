@@ -20,8 +20,8 @@ A float constructor preserves the float's binary rational value; `from_float`
 approximates it with a bounded denominator. Perfect rational roots stay exact;
 irrational roots and powers are approximated. `PI`, `E` and `PHI` are rational
 approximations, not exact transcendental or algebraic values. See
-[numbers.py](../../symergetics/core/numbers.py) and
-[constants.py](../../symergetics/core/constants.py).
+[numbers.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/numbers.py) and
+[constants.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/constants.py).
 
 ### Quadray Coordinate System
 
@@ -36,7 +36,7 @@ and common-offset kernel. Its full integer image is BCC; the selected FCC/IVM
 neighbor graph is distinct. `from_xyz` solves nearest integer-site selection,
 not a lossless inverse for arbitrary continuous positions. Exact squared metrics
 are available; length and float-returning coordinate views have representability
-limits. See [coordinates.py](../../symergetics/core/coordinates.py).
+limits. See [coordinates.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/coordinates.py).
 
 The continuous zero-sum minimum-norm inverse is a separate operation: rational
 inversion of the effective embedding retains anisotropic units until final
@@ -56,7 +56,7 @@ Default cube, octahedron and cuboctahedron volumes are 3, 4 and 20, respectively
 at their declared relative sizes. These are not equal-edge comparisons for all
 solids. The cuboctahedron is not Platonic; there are no corresponding implemented
 icosahedron/dodecahedron classes in
-[polyhedra.py](../../symergetics/geometry/polyhedra.py).
+[polyhedra.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/geometry/polyhedra.py).
 
 Solid volume is determined by live vertices and declared indexed triangle fans,
 not by a named constant or an inferred convex hull. Closed orientable shells
@@ -77,7 +77,7 @@ pattern inaccessible to other integer software.
 The implemented convention is n# = product of primes p ≤ n. Thus 6# = 30,
 10# = 210 and 13# = 30,030. The product of the first six primes is 30,030,
 but `primorial(6)` does not use that index convention. See
-[primorials.py](../../symergetics/computation/primorials.py).
+[primorials.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/primorials.py).
 
 ### Implementation Architecture
 

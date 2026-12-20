@@ -14,7 +14,7 @@ image and FCC/IVM neighbors are defined in
 The implemented classes are tetrahedron, cube, octahedron and cuboctahedron
 (the last is not Platonic). Their default native volumes are 1, 3, 4 and 20 at
 their specified relative sizes. No exact icosahedron/dodecahedron class is
-provided by [polyhedra.py](../../symergetics/geometry/polyhedra.py).
+provided by [polyhedra.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/geometry/polyhedra.py).
 
 For a tetrahedron the exact determinant formula returns a `Fraction`, not
 necessarily an integer. General solid volume uses declared indexed triangle
@@ -37,7 +37,7 @@ The default forward embedding uses integer coefficients, not square roots of
 range and precision. The inverse selects a nearest integer lattice site and
 therefore quantizes general continuous data. Preserve original observations and
 record the snapping/scale policy before using it for measured geometry.
-Source: [coordinates.py](../../symergetics/core/coordinates.py).
+Source: [coordinates.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/coordinates.py).
 
 Plane projection uses exact represented rational normal/point values before
 one nearest-lattice snap; quantization can move the result off the plane.

@@ -16,7 +16,7 @@ blocks concatenate to the decimal integer. Once carries occur, that direct
 reading fails. `scheherazade_pascal_coefficients` checks the coefficient bounds
 and digits; `scheherazade_power` computes the power itself rather than running
 a universal pattern detector. Source:
-[primorials.py](../../symergetics/computation/primorials.py).
+[primorials.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/primorials.py).
 
 ### Primorial Sequence Analysis
 
@@ -33,7 +33,7 @@ A palindrome is a property of a representation. A number can be palindromic in
 one base but not another; selected substrings need not imply a palindrome of the
 entire integer. Counts/densities need an explicit interval and definition.
 Numerical entropy-like summaries are not generally exact rational information
-measures. See [palindromes.py](../../symergetics/computation/palindromes.py).
+measures. See [palindromes.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/palindromes.py).
 
 The plotting API distinguishes raw-string palindrome coverage from the
 computation module's odd-center density. Leading zeros remain part of the raw

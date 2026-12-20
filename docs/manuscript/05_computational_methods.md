@@ -14,7 +14,7 @@ Integer powers and perfect rational roots remain exact; genuinely irrational
 roots/powers use bounded-denominator approximations. `from_float` rationalizes
 an already rounded binary input. Complexity depends on operand bit lengths,
 integer multiplication and fraction reduction; it is not uniformly O(log n)
-for all basic arithmetic. Source: [numbers.py](../../symergetics/core/numbers.py).
+for all basic arithmetic. Source: [numbers.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/numbers.py).
 
 ### Quadray Coordinate System Algorithms
 
@@ -25,7 +25,7 @@ problem: regular tetrahedral embeddings use a BCC path; skew embeddings use
 bounded closest-vector enumeration in rank three. It is not simple
 componentwise inverse rounding or a guaranteed lossless continuous round trip.
 A fixed count of coordinate operations does not imply constant bit complexity.
-Source: [coordinates.py](../../symergetics/core/coordinates.py).
+Source: [coordinates.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/core/coordinates.py).
 
 ### Volume Calculation Algorithms
 
@@ -34,7 +34,7 @@ and returns abs(det)/4. Polyhedron measurements use declared indexed triangle
 fans and live vertices. Nested shells use even–odd enclosed mass, not a convex
 hull or a constant selected by class name. Closed orientable nonintersecting
 shells are required; do not infer general intersection detection. Source:
-[polyhedra.py](../../symergetics/geometry/polyhedra.py).
+[polyhedra.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/geometry/polyhedra.py).
 
 ### Scheherazade Number Analysis
 
@@ -48,11 +48,11 @@ explains this pattern without a claim of new empirical discovery.
 `primorial(n)` generates primes up to the bound n and multiplies them. Thus
 `primorial(13)` is 30,030, while `primorial(6)` is 30. A sieve's operation count
 must be distinguished from growing-integer multiplication cost and memory.
-Source: [primorials.py](../../symergetics/computation/primorials.py).
+Source: [primorials.py](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/primorials.py).
 
 ### Advanced Pattern Recognition
 
-[Palindrome utilities](../../symergetics/computation/palindromes.py) inspect
+[Palindrome utilities](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/computation/palindromes.py) inspect
 specified representations. A decimal palindrome need not remain palindromic in
 another base. Counts, density, logs or entropy-like summaries must be interpreted
 according to their actual definitions; they are not automatically exact rational

@@ -24,5 +24,5 @@ collected cases and historical execution receipts are distinguished in
 [Test evidence and count semantics](../paper-tools/TEST_EVIDENCE.md); none proves universal
 correctness or a speed advantage. The development source is available in the
 [repository](https://github.com/docxology/symergetics), under its Apache 2.0
-[license](../../LICENSE). These editable sources are not a revision of an
+[license](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/LICENSE). These editable sources are not a revision of an
 immutable published deposit.

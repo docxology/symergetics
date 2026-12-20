@@ -18,7 +18,7 @@ universal precision preservation or domain accuracy.
 
 ### Geometric Volume Calculations
 
-[Default solid constructions](../../symergetics/geometry/polyhedra.py) have native
+[Default solid constructions](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/symergetics/geometry/polyhedra.py) have native
 volumes tetrahedron 1, cube 3, octahedron 4 and cuboctahedron 20 at their declared
 relative scales. These are not an equal-edge table, nor measurements of all
 Platonic solids. The primitive quotient-lattice corner tetrahedron has volume
@@ -62,5 +62,5 @@ No domain dataset, controlled study or deployment is supplied by these examples.
 A reproducible software study should bind source revision, environment, exact
 inputs, units, gauge, approximation policy, outputs and checks. Rational algebra
 can be deterministic while plotting, numerical conversion and domain models
-have other dependencies. The repository's [Apache 2.0 license](../../LICENSE)
+have other dependencies. The repository's [Apache 2.0 license](https://github.com/docxology/symergetics/blob/e90805ab2b18fa5e766cc5b9063dec02bf62c93e/LICENSE)
 and accessible source support inspection, not a guarantee of correctness.
