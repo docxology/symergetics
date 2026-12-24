@@ -60,6 +60,20 @@ def plot_palindromic_pattern(number: Union[int, SymergeticsNumber],
         raise ValueError(f"Unsupported backend: {backend}")
 
 
+def _palindrome_number_string(number: Union[int, SymergeticsNumber]) -> Optional[str]:
+    """Return the decimal digits to plot, or None for invalid input.
+
+    SymergeticsNumber inputs use the absolute numerator, matching the
+    convention used by ``is_palindromic``.
+    """
+    if isinstance(number, SymergeticsNumber):
+        return str(abs(number.value.numerator))
+    try:
+        return str(abs(int(number)))
+    except (ValueError, TypeError):
+        return None
+
+
 def _plot_palindrome_matplotlib(number: Union[int, SymergeticsNumber],
                                **kwargs) -> Dict[str, Any]:
     """Plot palindromic patterns using matplotlib."""
@@ -70,24 +84,16 @@ def _plot_palindrome_matplotlib(number: Union[int, SymergeticsNumber],
         raise ImportError("matplotlib is required for matplotlib backend")
 
     # Get number as string
-    if isinstance(number, SymergeticsNumber):
-        if number.value.denominator != 1:
-            num_str = str(number.value)
-        else:
-            num_str = str(number.value.numerator)
-    else:
-        try:
-            num_str = str(abs(int(number)))
-        except (ValueError, TypeError):
-            # Handle invalid input gracefully
-            return {
-                'files': [],
-                'metadata': {
-                    'error': f'Invalid input: {number}',
-                    'backend': 'matplotlib',
-                    'function': 'plot_palindromic_pattern'
-                }
+    num_str = _palindrome_number_string(number)
+    if num_str is None:
+        return {
+            'files': [],
+            'metadata': {
+                'error': f'Invalid input: {number}',
+                'backend': 'matplotlib',
+                'function': 'plot_palindromic_pattern'
             }
+        }
 
     _validate_canvas((get_config()["figure_size"][0], get_config()["figure_size"][1] * 1.5), max(get_config()["dpi"], float(plt.rcParams["figure.dpi"])))
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(get_config()["figure_size"][0], get_config()["figure_size"][1] * 1.5))
@@ -170,24 +176,16 @@ def _plot_palindrome_ascii(number: Union[int, SymergeticsNumber],
                           **kwargs) -> Dict[str, Any]:
     """Create ASCII art representation of palindromic patterns."""
     # Get number as string
-    if isinstance(number, SymergeticsNumber):
-        if number.value.denominator != 1:
-            num_str = str(number.value)
-        else:
-            num_str = str(number.value.numerator)
-    else:
-        try:
-            num_str = str(abs(int(number)))
-        except (ValueError, TypeError):
-            # Handle invalid input gracefully
-            return {
-                'files': [],
-                'metadata': {
-                    'error': f'Invalid input: {number}',
-                    'backend': 'ascii',
-                    'function': 'plot_palindromic_pattern'
-                }
+    num_str = _palindrome_number_string(number)
+    if num_str is None:
+        return {
+            'files': [],
+            'metadata': {
+                'error': f'Invalid input: {number}',
+                'backend': 'ascii',
+                'function': 'plot_palindromic_pattern'
             }
+        }
 
     lines = []
     lines.append(f"Palindromic Pattern Analysis: {format_large_number(int(num_str) if num_str.isdigit() else 0)}")
@@ -812,7 +810,7 @@ def _plot_mnemonic_matplotlib(number: Union[int, SymergeticsNumber],
 
     # Save plot using organized structure
     if isinstance(number, SymergeticsNumber):
-        num_str = str(number.value.numerator)[:20]
+        num_str = str(abs(number.value.numerator))[:20]
     else:
         try:
             num_str = str(abs(int(number)))[:20]
@@ -1212,7 +1210,7 @@ def _plot_mnemonic_ascii(number: Union[int, SymergeticsNumber],
 
     # Save to file using organized structure
     if isinstance(number, SymergeticsNumber):
-        num_str = str(number.value.numerator)[:20]
+        num_str = str(abs(number.value.numerator))[:20]
     else:
         try:
             num_str = str(abs(int(number)))[:20]
@@ -1272,10 +1270,7 @@ def _plot_palindrome_plotly(number: Union[int, SymergeticsNumber], **kwargs) -> 
     colors_cfg = get_config()["colors"]
 
     if isinstance(number, SymergeticsNumber):
-        if number.value.denominator != 1:
-            num_str = str(number.value)
-        else:
-            num_str = str(number.value.numerator)
+        num_str = _palindrome_number_string(number)
     else:
         try:
             num_str = str(abs(int(number)))
@@ -1483,7 +1478,7 @@ def _plot_mnemonic_plotly(number: Union[int, SymergeticsNumber], **kwargs) -> Di
                       yaxis=dict(visible=False))
 
     if isinstance(number, SymergeticsNumber):
-        num_str = str(number.value.numerator)[:20]
+        num_str = str(abs(number.value.numerator))[:20]
     else:
         try:
             num_str = str(abs(int(number)))[:20]

@@ -18,6 +18,7 @@ Author: Symergetics Team
 import math
 from collections import defaultdict
 from datetime import datetime, timezone
+from fractions import Fraction
 from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
@@ -25,6 +26,15 @@ import numpy as np
 from ..computation.palindromes import is_palindromic
 from ..core.constants import SymergeticsConstants
 from ..core.numbers import SymergeticsNumber
+
+
+def _safe_numeric_float(number: SymergeticsNumber) -> Optional[float]:
+    """Return a finite float for the exact value, or None when out of range."""
+    try:
+        numeric = float(number.value)
+    except OverflowError:
+        return None
+    return numeric if math.isfinite(numeric) else None
 
 
 class GeometricMnemonic:
@@ -67,7 +77,7 @@ def analyze_geometric_mnemonics(number: Union[int, str, SymergeticsNumber],
 
     analysis = {
         'number': str(number) if not isinstance(number, SymergeticsNumber) else str(number.value),
-        'numeric_value': float(num_value.value),
+        'numeric_value': _safe_numeric_float(num_value),
         'is_palindromic': is_palindromic(number),
         'geometric_mnemonics': [],
         'platonic_relationships': {},
@@ -284,9 +294,10 @@ def _analyze_advanced_geometric_interpretations(num_value: SymergeticsNumber,
         scaling_factors = constants.COSMIC_SCALING_FACTORS
         for scale_name, factor in scaling_factors.items():
             ratio = num_value / factor
-            if abs(float(ratio.value) - round(float(ratio.value))) < 0.01:
+            scaling_factor = round(ratio.value)
+            if abs(ratio.value - scaling_factor) < Fraction(1, 100):
                 analysis['ivm_scaling_factors'][f'cosmic_{scale_name}'] = {
-                    'scaling_factor': round(float(ratio.value)),
+                    'scaling_factor': scaling_factor,
                     'description': f"Cosmic scaling relationship: {scale_name}"
                 }
 
