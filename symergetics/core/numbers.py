@@ -136,13 +136,29 @@ class SymergeticsNumber:
         else:
             self.value = _native_fraction(numerator, denominator)
 
+    def _decimal_approximation(self, precision: int) -> Optional[str]:
+        """Format the value as a float when it fits in binary64; else None."""
+        try:
+            approximation = float(self.value)
+        except OverflowError:
+            return None
+        if not math.isfinite(approximation):
+            return None
+        return f"{approximation:.{precision}f}"
+
     def __repr__(self) -> str:
         """String representation showing both fraction and decimal forms."""
-        return f"SymergeticsNumber({self.value}) ≈ {float(self.value):.6f}"
+        decimal = self._decimal_approximation(6)
+        if decimal is None:
+            return f"SymergeticsNumber({self.value})"
+        return f"SymergeticsNumber({self.value}) ≈ {decimal}"
 
     def __str__(self) -> str:
         """Human-readable string representation."""
-        return f"{self.value} ({float(self.value):.8f})"
+        decimal = self._decimal_approximation(8)
+        if decimal is None:
+            return f"{self.value}"
+        return f"{self.value} ({decimal})"
 
     def __eq__(self, other: Union['SymergeticsNumber', int, float, Fraction]) -> bool:
         """Test equality with exact rational comparison."""

@@ -20,6 +20,20 @@ from ..computation.primorials import is_prime, primorial
 from ..core.numbers import SymergeticsNumber
 
 
+# Trial-division prime analysis is bounded: arbitrary-precision inputs (and
+# long digit strings) can be far beyond what factoring can handle.
+_MAX_PRIME_ANALYSIS_NUMBER = 10**12
+
+
+def _safe_float(value: Any) -> Optional[float]:
+    """Return a finite float for value, or None when it is not representable."""
+    try:
+        numeric = float(value)
+    except (OverflowError, ValueError, TypeError):
+        return None
+    return numeric if math.isfinite(numeric) else None
+
+
 @dataclass
 class PatternMetrics:
     """Container for pattern analysis metrics."""
@@ -57,14 +71,22 @@ def analyze_mathematical_patterns(
     """
     if isinstance(number, SymergeticsNumber):
         num_str = str(number.value)
-        numeric_value = float(number.value)
+        numeric_value = _safe_float(number.value)
     else:
         num_str = str(number)
         # Handle empty strings and non-numeric strings
-        try:
-            numeric_value = float(number) if number else 0.0
-        except (ValueError, TypeError):
+        if not number:
             numeric_value = 0.0
+        else:
+            try:
+                numeric_value = float(number)
+            except (ValueError, TypeError):
+                numeric_value = 0.0
+            except OverflowError:
+                numeric_value = None
+            else:
+                if not math.isfinite(numeric_value):
+                    numeric_value = None
 
     results = {
         'number': str(number),
@@ -245,20 +267,21 @@ def _analyze_cross_domain_patterns(number: Union[int, str, SymergeticsNumber]) -
     cross_domain_patterns = {}
 
     if isinstance(number, SymergeticsNumber):
-        numeric_value = float(number.value)
+        numeric_value = _safe_float(number.value)
     else:
-        numeric_value = float(number)
+        numeric_value = _safe_float(number)
 
     # Check for connections to prime numbers
     if isinstance(number, int) or (isinstance(number, str) and number.isdigit()):
         num_int = int(number) if isinstance(number, str) else number
         cross_domain_patterns['prime_related'] = _analyze_prime_relationships(num_int)
 
-    # Check for geometric relationships
-    cross_domain_patterns['geometric_relationships'] = _analyze_geometric_relationships(numeric_value)
+    if numeric_value is not None:
+        # Check for geometric relationships
+        cross_domain_patterns['geometric_relationships'] = _analyze_geometric_relationships(numeric_value)
 
-    # Check for physical/mathematical constants relationships
-    cross_domain_patterns['constant_relationships'] = _analyze_constant_relationships(numeric_value)
+        # Check for physical/mathematical constants relationships
+        cross_domain_patterns['constant_relationships'] = _analyze_constant_relationships(numeric_value)
 
     return cross_domain_patterns
 
@@ -352,7 +375,7 @@ def _analyze_prime_relationships(number: int) -> Dict[str, Any]:
     """Analyze relationships between number and prime numbers."""
     prime_relationships = {}
 
-    if number <= 1:
+    if number <= 1 or number > _MAX_PRIME_ANALYSIS_NUMBER:
         return prime_relationships
 
     # Check if number itself is prime
@@ -432,8 +455,8 @@ def _analyze_constant_relationships(value: float) -> Dict[str, Any]:
 
 
 def compare_mathematical_domains(
-    domain1_data: Dict[str, Any],
-    domain2_data: Dict[str, Any],
+    domain1_data: List[Dict[str, Any]],
+    domain2_data: List[Dict[str, Any]],
     domain1_name: str = "Domain1",
     domain2_name: str = "Domain2"
 ) -> ComparativeAnalysis:
@@ -441,8 +464,8 @@ def compare_mathematical_domains(
     Compare patterns between two mathematical domains.
 
     Args:
-        domain1_data: Analysis data from first domain
-        domain2_data: Analysis data from second domain
+        domain1_data: List of pattern-analysis dictionaries from first domain
+        domain2_data: List of pattern-analysis dictionaries from second domain
         domain1_name: Name of first domain
         domain2_name: Name of second domain
 
@@ -611,27 +634,33 @@ def _calculate_domain_overlap(data1: Dict[str, Any], data2: Dict[str, Any]) -> f
 
 
 def _identify_cross_domain_patterns(data1: Dict[str, Any], data2: Dict[str, Any]) -> List[str]:
-    """Identify patterns that appear in both domains."""
+    """Identify patterns that appear in both aggregated domains."""
     patterns = []
 
     # Check for shared digit distributions
-    dist1 = data1.get('digit_distribution', {})
-    dist2 = data2.get('digit_distribution', {})
-    common_digits = set(dist1.keys()) & set(dist2.keys())
+    digits1 = set()
+    for distribution in data1.get('all_digit_distributions', []):
+        digits1.update(distribution.keys())
+    digits2 = set()
+    for distribution in data2.get('all_digit_distributions', []):
+        digits2.update(distribution.keys())
+    common_digits = digits1 & digits2
     if common_digits:
         patterns.append(f"Shared digit patterns: {sorted(common_digits)}")
 
     # Check for similar complexity scores
-    comp1 = data1.get('pattern_complexity', {}).get('complexity_score', 0)
-    comp2 = data2.get('pattern_complexity', {}).get('complexity_score', 0)
-    if abs(comp1 - comp2) < 0.1:
-        patterns.append(f"Similar complexity: {comp1:.2f} vs {comp2:.2f}")
+    if data1.get('complexity_count', 0) > 0 and data2.get('complexity_count', 0) > 0:
+        comp1 = data1['avg_complexity']
+        comp2 = data2['avg_complexity']
+        if abs(comp1 - comp2) < 0.1:
+            patterns.append(f"Similar complexity: {comp1:.2f} vs {comp2:.2f}")
 
     # Check for similar symmetry scores
-    sym1 = data1.get('symmetry_analysis', {}).get('symmetry_score', 0)
-    sym2 = data2.get('symmetry_analysis', {}).get('symmetry_score', 0)
-    if abs(sym1 - sym2) < 0.1:
-        patterns.append(f"Similar symmetry: {sym1:.2f} vs {sym2:.2f}")
+    if data1.get('symmetry_count', 0) > 0 and data2.get('symmetry_count', 0) > 0:
+        sym1 = data1['avg_symmetry']
+        sym2 = data2['avg_symmetry']
+        if abs(sym1 - sym2) < 0.1:
+            patterns.append(f"Similar symmetry: {sym1:.2f} vs {sym2:.2f}")
 
     return patterns
 

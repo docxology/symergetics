@@ -382,7 +382,7 @@ def visualize_number_pattern(number: Union[int, SymergeticsNumber],
     if isinstance(number, SymergeticsNumber):
         if number.value.denominator != 1:
             return "Cannot visualize fraction"
-        num_str = str(number.value.numerator)
+        num_str = str(abs(number.value.numerator))
     else:
         num_str = str(abs(int(number)))
 
@@ -428,7 +428,7 @@ def compare_number_patterns(num1: Union[int, SymergeticsNumber],
     """
     def get_digits(n):
         if isinstance(n, SymergeticsNumber):
-            return [int(d) for d in str(n.value.numerator)]
+            return [int(d) for d in str(abs(n.value.numerator))]
         else:
             return [int(d) for d in str(abs(int(n)))]
 
