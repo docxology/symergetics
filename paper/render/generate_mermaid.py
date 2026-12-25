@@ -27,32 +27,26 @@ def extract_mermaid_blocks(markdown_file):
 def generate_mermaid_png(mermaid_code, output_path, title="Diagram"):
     """Generate PNG from Mermaid code using mermaid-cli if available."""
     try:
-        # Try using mermaid-cli if available
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.mmd', delete=False) as f:
-            f.write(mermaid_code)
-            temp_file = f.name
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_file = os.path.join(temp_dir, "diagram.mmd")
+            with open(temp_file, "w", encoding="utf-8") as f:
+                f.write(mermaid_code)
 
-        # Try mermaid-cli
-        result = subprocess.run([
-            'mmdc', '-i', temp_file, '-o', str(output_path), '-t', 'dark', '-b', 'transparent'
-        ], capture_output=True, text=True)
-
-        # Clean up temp file
-        os.unlink(temp_file)
-
-        if result.returncode == 0:
-            print(f"✅ Generated Mermaid diagram: {output_path}")
-            return True
-        else:
-            print(f"⚠️ mermaid-cli not available or failed: {result.stderr}")
-            return False
-
+            result = subprocess.run([
+                'mmdc', '-i', temp_file, '-o', str(output_path), '-t', 'dark', '-b', 'transparent'
+            ], capture_output=True, text=True)
     except FileNotFoundError:
         print("⚠️ mermaid-cli (mmdc) not found, skipping Mermaid generation")
         return False
     except Exception as e:
         print(f"⚠️ Error generating Mermaid diagram: {e}")
         return False
+
+    if result.returncode == 0:
+        print(f"✅ Generated Mermaid diagram: {output_path}")
+        return True
+    print(f"⚠️ mermaid-cli not available or failed: {result.stderr}")
+    return False
 
 def process_markdown_files():
     """Process all markdown files and generate Mermaid diagrams."""

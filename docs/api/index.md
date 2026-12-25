@@ -328,12 +328,14 @@ See the [suite guide](../synergetics-suite.md) for embedding and volume units.
 ```python
 def primorial(n: int) -> SymergeticsNumber
 def scheherazade_power(n: int) -> SymergeticsNumber
+def factorial_decline(n: int) -> List[SymergeticsNumber]
 def cosmic_abundance_factors() -> Dict
 ```
 
 `primorial(n)` multiplies primes at most `n`, not the first `n` primes.
 `scheherazade_power(n)` computes `1001**n`. Both return `SymergeticsNumber`.
-Import the additional helpers from
+`factorial_decline(n)` returns Fuller's declining factorial-power sequence as
+exact `SymergeticsNumber` values. Import the additional helpers from
 [`computation.primorials`](../../symergetics/computation/primorials.py), not the
 package root. `scheherazade_pascal_coefficients(power)` returns a coefficient
 list only when its three-digit blocks match without carries; an empty result
@@ -347,6 +349,72 @@ def extract_palindromic_patterns(number, min_length=3) -> List[str]
 def find_palindromic_sequence(power: int) -> Dict
 def analyze_scheherazade_ssrcd(power: int) -> Dict
 ```
+
+### Analysis and Mnemonics
+
+Every name exported by `symergetics.computation.__all__` is documented in this
+section and the two preceding subsections.
+
+```python
+def analyze_mathematical_patterns(number: Union[int, str, SymergeticsNumber],
+                                  analysis_depth: int = 3) -> Dict
+def compare_mathematical_domains(domain1_data: List[Dict], domain2_data: List[Dict],
+                                 domain1_name: str = "Domain1",
+                                 domain2_name: str = "Domain2") -> ComparativeAnalysis
+def generate_comprehensive_report(analysis_data: Dict,
+                                  title: str = "Mathematical Analysis Report",
+                                  include_visualizations: bool = True) -> Dict
+
+@dataclass
+class PatternMetrics:
+    complexity_score: float
+    symmetry_index: float
+    density_score: float
+    entropy_measure: float
+    fractal_dimension: Optional[float] = None
+    self_similarity_score: float = 0.0
+
+@dataclass
+class ComparativeAnalysis:
+    correlation_coefficient: float
+    similarity_score: float
+    domain_overlap: float
+    structural_similarity: float
+    cross_domain_patterns: List[str]
+
+def analyze_geometric_mnemonics(number: Union[int, str, SymergeticsNumber],
+                                analysis_depth: int = 3) -> Dict
+def create_integer_ratio_visualization(numbers: List[Union[int, str, SymergeticsNumber]],
+                                       title: str = "Integer Ratio Geometric Mnemonics",
+                                       backend: Optional[str] = None) -> Dict
+def generate_geometric_mnemonic_report(numbers: List[Union[int, str, SymergeticsNumber]],
+                                       title: str = "Geometric Mnemonics Analysis Report") -> Dict
+
+class GeometricMnemonic:
+    def __init__(self, value: Union[int, str, SymergeticsNumber],
+                 interpretation: str = "", geometric_form: str = "")
+```
+
+`analyze_mathematical_patterns` returns descriptive metrics, not proofs.
+Digit-based fields (`length`, `digit_distribution`, digit statistics/entropy,
+complexity and symmetry) use one unsigned decimal string: a leading `-` is not
+a digit, and a `SymergeticsNumber` uses its absolute numerator, matching
+`is_palindromic`. The authored spelling remains in `string_representation`, and
+`digit_representation` records the string actually analyzed.
+
+`compare_mathematical_domains` consumes lists of analysis dictionaries from
+the two domains (not per-item keys), aggregates the metrics present in each,
+and contributes a similarity or correlation observation only for metrics both
+domains provide. A metric missing from either domain emits no similarity claim
+rather than an invented zero comparison; two empty domains yield
+`correlation_coefficient == 0`.
+
+`generate_comprehensive_report` formats one analysis dictionary. The
+geometric-mnemonic helpers are descriptive associations, and
+`create_integer_ratio_visualization` requires a Matplotlib backend for
+rendering. See the [computation module
+README](../../symergetics/computation/README.md#computation-integer-sequences-and-descriptive-pattern-analysis)
+for module-level notes.
 
 ## Utils Module
 

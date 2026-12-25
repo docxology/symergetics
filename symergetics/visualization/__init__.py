@@ -341,7 +341,7 @@ def batch_visualize(visualization_tasks: List[Dict[str, Any]],
     for task in visualization_tasks:
         func_name = task.get('function')
         args = task.get('args', [])
-        kwargs = task.get('kwargs', {})
+        kwargs = dict(task.get('kwargs', {}))
 
         if backend:
             kwargs['backend'] = backend

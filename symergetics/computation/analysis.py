@@ -34,6 +34,24 @@ def _safe_float(value: Any) -> Optional[float]:
     return numeric if math.isfinite(numeric) else None
 
 
+def _canonical_digit_string(number: Union[int, str, SymergeticsNumber]) -> str:
+    """Return the unsigned decimal string used for digit-based metrics.
+
+    Negative signs are not digits, and non-integer ``SymergeticsNumber``
+    values use the numerator convention shared with the palindrome helpers.
+    """
+    if isinstance(number, SymergeticsNumber):
+        return str(abs(number.value.numerator))
+    if isinstance(number, bool):
+        return str(int(number))
+    if isinstance(number, int):
+        return str(abs(number))
+    text = str(number)
+    if text.startswith('-'):
+        return text[1:]
+    return text
+
+
 @dataclass
 class PatternMetrics:
     """Container for pattern analysis metrics."""
@@ -88,15 +106,18 @@ def analyze_mathematical_patterns(
                 if not math.isfinite(numeric_value):
                     numeric_value = None
 
+    digit_str = _canonical_digit_string(number)
+
     results = {
         'number': str(number),
         'numeric_value': numeric_value,
         'string_representation': num_str,
-        'length': len(num_str)
+        'digit_representation': digit_str,
+        'length': len(digit_str)
     }
 
     # Basic pattern analysis
-    if num_str:  # Only analyze non-empty strings
+    if digit_str:  # Only analyze non-empty strings
         try:
             results['is_palindromic'] = is_palindromic(number)
             results['palindromic_density'] = calculate_palindromic_density(number)
@@ -108,14 +129,14 @@ def analyze_mathematical_patterns(
         results['palindromic_density'] = 0.0
 
     # Digit distribution analysis
-    digit_counts = Counter(num_str)
+    digit_counts = Counter(digit_str)
     results['digit_distribution'] = dict(digit_counts)
     results['unique_digits'] = len(digit_counts)
     results['most_common_digit'] = digit_counts.most_common(1)[0][0] if digit_counts else None
 
     # Statistical analysis
-    if num_str and all(c.isdigit() for c in num_str):
-        digits = [int(c) for c in num_str]
+    if digit_str and all(c.isdigit() for c in digit_str):
+        digits = [int(c) for c in digit_str]
         if digits:  # Ensure we have at least one digit
             results['digit_statistics'] = {
                 'mean': statistics.mean(digits),
@@ -142,15 +163,15 @@ def analyze_mathematical_patterns(
 
     # Pattern complexity analysis
     if analysis_depth >= 2:
-        results['pattern_complexity'] = _analyze_pattern_complexity(num_str)
+        results['pattern_complexity'] = _analyze_pattern_complexity(digit_str)
 
     # Symmetry analysis
     if analysis_depth >= 3:
-        results['symmetry_analysis'] = _analyze_symmetry_patterns(num_str)
+        results['symmetry_analysis'] = _analyze_symmetry_patterns(digit_str)
 
     # Advanced analysis for deeper levels
     if analysis_depth >= 4:
-        results['fractal_analysis'] = _analyze_fractal_properties(num_str)
+        results['fractal_analysis'] = _analyze_fractal_properties(digit_str)
 
     if analysis_depth >= 5:
         results['cross_domain_correlations'] = _analyze_cross_domain_patterns(number)
