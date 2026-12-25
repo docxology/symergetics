@@ -2,10 +2,14 @@
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from generate_mermaid import generate_mermaid_png
 from PIL import Image as RasterImage
 from pypdf import PdfReader
 from reportlab.lib.pagesizes import A4
@@ -360,6 +364,51 @@ class TestScientificFigureRegistry(unittest.TestCase):
         self.assertEqual(set(self.manager.figures), {existing.number})
         self.assertEqual(dict(self.manager.category_counters), {"previous": 1})
         self.assertEqual(self.manager.figure_counter, existing.number)
+
+
+class TestMermaidTempFileCleanup(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.temp_root = self.root / "tmp"
+        self.temp_root.mkdir()
+        self.output = self.root / "diagram.png"
+
+    def _run_with(self, side_effect=None, returncode=0):
+        previous_tempdir = tempfile.tempdir
+        try:
+            with patch.dict(
+                os.environ,
+                {"TMPDIR": str(self.temp_root), "TEMP": str(self.temp_root),
+                 "TMP": str(self.temp_root)},
+            ):
+                tempfile.tempdir = None
+                if side_effect is not None:
+                    run = patch("generate_mermaid.subprocess.run", side_effect=side_effect)
+                else:
+                    run = patch(
+                        "generate_mermaid.subprocess.run",
+                        return_value=subprocess.CompletedProcess(
+                            ["mmdc"], returncode, "", ""
+                        ),
+                    )
+                with run:
+                    return generate_mermaid_png("graph TD; A-->B", self.output)
+        finally:
+            tempfile.tempdir = previous_tempdir
+
+    def test_missing_mmdc_leaves_no_temporary_files(self):
+        self.assertFalse(self._run_with(side_effect=FileNotFoundError("mmdc")))
+        self.assertEqual(list(self.temp_root.iterdir()), [])
+
+    def test_failed_mmdc_leaves_no_temporary_files(self):
+        self.assertFalse(self._run_with(returncode=1))
+        self.assertEqual(list(self.temp_root.iterdir()), [])
+
+    def test_successful_mmdc_leaves_no_temporary_files(self):
+        self.assertTrue(self._run_with(returncode=0))
+        self.assertEqual(list(self.temp_root.iterdir()), [])
 
 
 if __name__ == "__main__":

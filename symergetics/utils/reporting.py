@@ -233,11 +233,13 @@ def generate_comparative_report(
     # Compare palindromic ratios
     pal1 = domain1_summary.get('palindromic_ratio', 0)
     pal2 = domain2_summary.get('palindromic_ratio', 0)
+    ratio_defined = pal1 > 0
     comparisons['palindromic_ratio'] = {
         domain1_name: pal1,
         domain2_name: pal2,
         'difference': pal2 - pal1,
-        'ratio': pal2 / pal1 if pal1 > 0 else float('inf')
+        'ratio': pal2 / pal1 if ratio_defined else None,
+        'ratio_defined': ratio_defined
     }
 
     # Compare complexity
@@ -325,7 +327,7 @@ def export_report_to_json(
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(report_data, f, indent=indent, ensure_ascii=False)
+        json.dump(report_data, f, indent=indent, ensure_ascii=False, allow_nan=False)
 
     print(f"Report exported to: {output_path}")
 

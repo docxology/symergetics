@@ -15,7 +15,10 @@ numerator, matching the individual pattern helpers; no factorization or
 unrelated Scheherazade result is implied. For a known power of 1001, call
 `analyze_scheherazade_ssrcd(power)` explicitly with its exponent.
 
-Use the [API reference](../../docs/api/index.md) for signatures. Integer and
+Use the [API reference](../../docs/api/index.md#computation-module) for
+signatures and the [analysis and mnemonics
+contract](../../docs/api/index.md#analysis-and-mnemonics) for the pattern and
+mnemonic APIs. Integer and
 rational calculations coexist with float scores, correlations and bounded
 approximations. Pattern metrics and mnemonic associations are descriptive
 algorithms, not proofs of universal physical, educational or fractal laws.
