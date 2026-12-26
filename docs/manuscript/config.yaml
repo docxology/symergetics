@@ -1,6 +1,7 @@
 paper:
   title: "Symergetics: Symbolic Synergetics for Rational Arithmetic, Geometric Pattern Discovery, and All-Integer Accounting"
   subtitle: "Development source and reproducible mathematical examples"
+  version: "1.4.0"
 
 authors:
   - name: "Daniel Ari Friedman"
@@ -29,3 +30,18 @@ render:
     slides: false
     docx: false
     epub: false
+
+files:
+  - 00_title.md
+  - 01_abstract.md
+  - 02_introduction.md
+  - 03_mathematical_foundations.md
+  - 04_system_architecture.md
+  - 05_computational_methods.md
+  - 06_results.md
+  - 07_geometric_applications.md
+  - 08_pattern_discovery.md
+  - 09_research_applications.md
+  - 10_ongoing_questions_inquiries.md
+  - 11_conclusion.md
+  - 99_references.md

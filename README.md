@@ -136,3 +136,7 @@ flowchart TB
     n_computation --> n_visualization
     n_core --> n_computation
 ```
+
+## Citation
+
+Cite this software using [CITATION.cff](CITATION.cff).
