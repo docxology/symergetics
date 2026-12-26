@@ -483,7 +483,7 @@ def _plot_enhanced_polyhedron(ax, polyhedron, name, show_legend=True):
                                                      edgecolors=ENHANCED_CONFIG['colors']['text'],
                                                      linewidths=1.5)
                     ax.add_collection3d(face_collection)
-    except:
+    except Exception:
         pass
     
     # Enhanced wireframe
@@ -497,7 +497,7 @@ def _plot_enhanced_polyhedron(ax, polyhedron, name, show_legend=True):
                     end = face_vertices[(i + 1) % len(face_vertices)]
                     ax.plot([start[0], end[0]], [start[1], end[1]], [start[2], end[2]],
                            color=ENHANCED_CONFIG['colors']['text'], linewidth=2, alpha=0.8)
-    except:
+    except Exception:
         pass
     
     # Enhanced vertices
