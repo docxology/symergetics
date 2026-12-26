@@ -25,7 +25,17 @@ sys.path.insert(0, str(project_root))
 
 import numpy as np
 import math
-from symergetics.visualization import *
+from symergetics.visualization import (
+    plot_base_conversion,
+    plot_continued_fraction,
+    plot_ivm_lattice,
+    plot_palindromic_pattern,
+    plot_pattern_analysis,
+    plot_polyhedron,
+    plot_primorial_distribution,
+    plot_quadray_coordinate,
+    plot_scheherazade_pattern,
+)
 from symergetics.core.coordinates import QuadrayCoordinate
 from symergetics.core.numbers import SymergeticsNumber
 from symergetics.computation.primorials import scheherazade_power

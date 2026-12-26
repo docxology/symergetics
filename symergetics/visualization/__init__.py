@@ -310,10 +310,35 @@ def load_config(filename: str = "visualization_config.json") -> None:
             set_config(loaded_config)
 
 
-# Import visualization modules
-from .geometry import *
-from .mathematical import *
-from .numbers import *
+# Import visualization modules (explicit re-exports for static analysis)
+from .geometry import (
+    plot_coordinate_transformation,
+    plot_ivm_lattice,
+    plot_polyhedron,
+    plot_polyhedron_3d,
+    plot_polyhedron_graphical_abstract,
+    plot_polyhedron_wireframe,
+    plot_quadray_coordinate,
+)
+from .mathematical import (
+    plot_base_conversion,
+    plot_base_conversion_matrix,
+    plot_continued_fraction,
+    plot_continued_fraction_convergence,
+    plot_pattern_analysis,
+    plot_pattern_analysis_radar,
+    plot_ssrcd_analysis,
+)
+from .numbers import (
+    plot_mnemonic_visualization,
+    plot_palindromic_heatmap,
+    plot_palindromic_pattern,
+    plot_primorial_distribution,
+    plot_primorial_spectrum,
+    plot_scheherazade_network,
+    plot_scheherazade_pattern,
+    scheherazade_num_from_analysis,
+)
 
 
 # Utility functions

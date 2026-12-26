@@ -820,7 +820,7 @@ def generate_summary():
                 orchestration_data = json.load(f)
             print(f"🚀 Orchestration: {orchestration_data.get('summary', {}).get('successful', 0)}/{orchestration_data.get('summary', {}).get('total_examples', 0)} examples successful")
             print(f"⏱️  Total orchestration time: {orchestration_data.get('total_duration', 0):.1f} seconds")
-        except:
+        except (OSError, ValueError):
             print("📊 Orchestration results available but couldn't parse details")
 
     print(f"\n⏰ Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
