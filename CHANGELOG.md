@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- Apply explicit denominators to fractional, string and floating-point numerators.
+- Preserve integer values across mnemonic styles and reject ambiguous digit fragments.
+- Compute number-pattern summaries from all digits even when the bars are sampled.
+
 ## 1.4.0 — 2026-11-09
 
 ### Publication flow and literal mathematical code

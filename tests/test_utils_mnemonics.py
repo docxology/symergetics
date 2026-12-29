@@ -140,6 +140,26 @@ class TestPatternVisualization:
         result = visualize_number_pattern(11111)
         assert 'All 1' in result
 
+    def test_preview_does_not_replace_number_or_digit_statistics(self):
+        # The preview is "111", masking the range and the non-palindromic tail.
+        lines = visualize_number_pattern(121319, width=3).splitlines()
+        assert lines[:4] == [
+            "Number: 121,319", "Digits: 6, Range: 1-9",
+            "Palindrome: No", "Pattern visualization:",
+        ]
+        assert [row[0] for row in lines[4:]] == ["1", "1", "1"]
+
+    def test_large_number_preview_preserves_all_digits(self):
+        number = 10**60 + 123456789
+        lines = visualize_number_pattern(number, width=20).splitlines()
+        assert lines[:3] == [f"Number: {number:,}", "Digits: 61, Range: 0-9", "Palindrome: No"]
+        assert len(lines[4:]) == 20
+
+    def test_preview_can_hide_a_palindrome(self):
+        lines = visualize_number_pattern(SymergeticsNumber(-123321), width=3).splitlines()
+        assert lines[:3] == ["Number: 123,321", "Digits: 6, Range: 1-3", "Palindrome: Yes"]
+        assert [row[0] for row in lines[4:]] == ["1", "3", "2"]
+
     def test_visualize_number_pattern_fraction(self):
         """Test visualization with fractional number."""
         frac = SymergeticsNumber(3, 4)
@@ -248,15 +268,23 @@ class TestEdgeCases:
 class TestIntegration:
     """Test integration between different mnemonic functions."""
 
-    def test_encode_decode_round_trip(self):
-        """Test round-trip encoding/decoding."""
-        original = 12345
-        encoded = mnemonic_encode(original, style='grouped')
-        decoded = mnemonic_decode(encoded)
+    @pytest.mark.parametrize("style", ["raw", "grouped", "patterns", "scientific", "words"])
+    @pytest.mark.parametrize("number", [0, 7, -19, 42, -305, 999, 1001, -1234, 12345,
+                                        99999, -(10**60 + 123456789)])
+    def test_encode_decode_round_trip(self, style, number):
+        assert mnemonic_decode(mnemonic_encode(number, style=style)) == number
 
-        # Note: This might not be a perfect round-trip due to formatting
-        # but should be close
-        assert isinstance(decoded, int) or isinstance(decoded, str)
+    def test_exact_scientific_display_and_rounded_payload(self):
+        assert mnemonic_decode("1.001 × 10^3") == 1001
+        assert mnemonic_decode("negative 1.200 × 10^1") == -12
+        assert mnemonic_decode("1.235 × 10^5 (raw: 123456)") == 123456
+
+    @pytest.mark.parametrize("text", [
+        "example 42", "3/4 (fraction)", "1.001 × 10^2", "1.235 × 10^5",
+        "1.001 × 10^9000000000", "raw: 12.5",
+    ])
+    def test_decode_rejects_ambiguous_or_non_integer_text(self, text):
+        assert mnemonic_decode(text) == f"Could not decode: {text}"
 
     def test_memory_aid_consistency(self):
         """Test consistency across memory aid formats."""

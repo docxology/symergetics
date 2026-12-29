@@ -16,6 +16,7 @@ Author: Symergetics Team
 
 import math
 import re
+from functools import cache
 from typing import Dict, Optional, Union
 
 from ..core.numbers import SymergeticsNumber
@@ -64,12 +65,11 @@ def mnemonic_encode(number: Union[int, SymergeticsNumber],
     else:
         result = str(num)
 
-    # Add synergetics context for known numbers and ensure raw number substring is present
-    context = _synergetics_context(num)
-    if context and style == 'grouped':
-        # Ensure the raw number (without commas) appears in the result for tests
-        raw = str(num)
-        result = f"{result} ({context}; raw: {raw})"
+    if style == 'grouped':
+        result = f"{result} ({_synergetics_context(num)}; raw: {num})"
+    elif style in ('scientific', 'words') and num >= 10_000:
+        # The display has only four significant digits. Keep the exact integer.
+        result = f"{result} (raw: {num})"
 
     # Add negative sign if needed
     if is_negative:
@@ -82,9 +82,9 @@ def mnemonic_decode(mnemonic: str) -> Union[int, str]:
     """
     Decode a mnemonic representation back to a number.
 
-    Understands the output of mnemonic_encode: sign prefixes ('negative'),
-    grouping characters, and the 'raw: <number>' payload embedded by the
-    grouped style.
+    Decode the integer forms emitted by mnemonic_encode. Scientific displays
+    with more than four integer digits require an explicit raw payload because
+    the displayed mantissa may have been rounded.
 
     Args:
         mnemonic: Mnemonic string to decode
@@ -98,23 +98,37 @@ def mnemonic_decode(mnemonic: str) -> Union[int, str]:
         sign = -1
         text = text[len('negative'):].strip()
 
+    # Prefer the exact payload to a rounded display or numbers in its context.
+    payload = re.search(r'\braw:\s*([+-]?\d+)\s*\)?$', text)
+    if payload:
+        return sign * int(payload.group(1))
+
+    text = re.sub(r'^(?:Palindrome|Arithmetic sequence):\s*', '', text)
     clean = re.sub(r'[,\s]', '', text)
     try:
         return sign * int(clean)
     except ValueError:
         pass
 
-    # Fall back to the explicit raw payload appended by mnemonic_encode
-    match = re.search(r'raw:\s*([+-]?\d+)', mnemonic)
-    if match:
-        return sign * int(match.group(1))
+    scientific = re.fullmatch(r'(\d)\.(\d{3})\s*×\s*10\^([0-3])', text)
+    if scientific:
+        leading, decimals, exponent = scientific.groups()
+        value, remainder = divmod(int(leading + decimals), 10 ** (3 - int(exponent)))
+        if not remainder:
+            return sign * value
 
-    # Fall back to the first embedded digit run
-    match = re.search(r'\d+', clean)
-    if match:
-        return sign * int(match.group())
+    if re.fullmatch(r'[a-z -]+', text):
+        value = _word_values().get(text)
+        if value is not None:
+            return sign * value
 
     return f"Could not decode: {mnemonic}"
+
+
+@cache
+def _word_values() -> Dict[str, int]:
+    """Invert the finite vocabulary without duplicating the spelling rules."""
+    return {_number_to_words(value): value for value in range(1000)}
 
 
 def format_large_number(number: Union[int, SymergeticsNumber],
@@ -374,7 +388,7 @@ def visualize_number_pattern(number: Union[int, SymergeticsNumber],
 
     Args:
         number: Number to visualize
-        width: Width of the visualization
+        width: Maximum number of preview rows and bar columns
 
     Returns:
         str: ASCII art visualization
@@ -382,22 +396,17 @@ def visualize_number_pattern(number: Union[int, SymergeticsNumber],
     if isinstance(number, SymergeticsNumber):
         if number.value.denominator != 1:
             return "Cannot visualize fraction"
-        num_str = str(abs(number.value.numerator))
+        magnitude = abs(number.value.numerator)
     else:
-        num_str = str(abs(int(number)))
+        magnitude = abs(int(number))
+    num_str = str(magnitude)
 
-    if len(num_str) > width:
-        # For very large numbers, show a compressed view
-        step = len(num_str) // width
-        compressed = ''.join(num_str[i] for i in range(0, len(num_str), step))
-        num_str = compressed[:width]
+    # Only the bars are sampled. All summary fields describe the magnitude.
+    step = max(1, len(num_str) // width)
+    preview = num_str[:width * step:step]
+    min_digit, max_digit = min(num_str), max(num_str)
 
-    # Create a simple bar chart of digit frequencies
-    digits = [int(d) for d in num_str]
-    max_digit = max(digits)
-    min_digit = min(digits)
-
-    visualization = f"Number: {format_large_number(int(num_str))}\n"
+    visualization = f"Number: {format_large_number(magnitude)}\n"
     visualization += f"Digits: {len(num_str)}, Range: {min_digit}-{max_digit}\n"
     # Palindrome indicator
     is_pal = num_str == num_str[::-1]
@@ -408,8 +417,8 @@ def visualize_number_pattern(number: Union[int, SymergeticsNumber],
     visualization += "Pattern visualization:\n"
 
     # Simple ASCII visualization
-    for digit in digits[:width]:
-        bar_length = (digit * width) // 9 if max_digit > 0 else 0
+    for digit in preview:
+        bar_length = (int(digit) * width) // 9
         visualization += f"{digit}: {'█' * bar_length}\n"
 
     return visualization
