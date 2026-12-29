@@ -55,6 +55,11 @@ class SymergeticsNumber:
 - Analysis: `is_palindromic()`, `to_mnemonic()`
 - Properties: `numerator`, `denominator`
 
+In source, an explicit integer denominator divides the parsed numerator.
+For example, `SymergeticsNumber("3/4", 2).value` is `Fraction(3, 8)`.
+Decimal strings preserve the written value and floats preserve the exact
+binary value. A zero denominator raises `ZeroDivisionError`.
+
 Integer exponents, including `Fraction(n, 1)`, remain exact. Rational powers
 and `nth_root` preserve perfect rational roots without a float conversion,
 including arbitrarily large integers and tiny fractions. Odd roots of negative
@@ -441,12 +446,19 @@ def mnemonic_encode(number, style='raw') -> str
 def format_large_number(number, grouping=3) -> str
 def create_memory_aid(number) -> Dict[str, str]
 def mnemonic_decode(mnemonic) -> Union[int, str]
+def visualize_number_pattern(number, width=50) -> str
 def ungroup_number(grouped: str) -> int
 ```
 
 Note on number formatting:
 
 - Default representations across the project are ungrouped for symbolic workflows; use `format_large_number()` and `ungroup_number()` to transform as needed.
+- The source encoder preserves integers in all five styles. Scientific displays
+  (also used by `words` from 1000) carry a `raw:` integer from 10,000 onward.
+  Older rounded displays without that payload and unsupported text return a
+  `Could not decode` message. Digits in arbitrary prose are never a fallback.
+- `visualize_number_pattern` summarizes the entire integer magnitude. Only the
+  bar preview is sampled to fit `width`.
 - Mnemonics are human-facing formatting, not numeric compression or a way to
   remove the memory/computation cost of a large integer.
 

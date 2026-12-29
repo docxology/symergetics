@@ -40,6 +40,9 @@ def _native_fraction(value: Union[int, float, str, Rational],
         value = Fraction(int(value.numerator), int(value.denominator))
     if denominator is None:
         return value if isinstance(value, Fraction) else Fraction(value)
+    if isinstance(value, (str, float)):
+        # The two-argument Fraction constructor only accepts rational operands.
+        value = Fraction(value)
     if isinstance(denominator, Integral):
         denominator = int(denominator)
     elif isinstance(denominator, Rational):
@@ -124,17 +127,14 @@ class SymergeticsNumber:
 
         Args:
             numerator: The numerator or complete rational value
-            denominator: Optional denominator (if numerator is int/float)
+            denominator: Optional integer divisor applied to the parsed numerator
 
         Examples:
             >>> n1 = SymergeticsNumber(3, 4)  # 3/4
             >>> n2 = SymergeticsNumber(1.5)   # 3/2
             >>> n3 = SymergeticsNumber(Fraction(5, 7))
         """
-        if isinstance(numerator, (str, Fraction)):
-            self.value = _native_fraction(numerator)
-        else:
-            self.value = _native_fraction(numerator, denominator)
+        self.value = _native_fraction(numerator, denominator)
 
     def _decimal_approximation(self, precision: int) -> Optional[str]:
         """Format the value as a float when it fits in binary64; else None."""

@@ -35,6 +35,24 @@ class TestSymergeticsNumber:
         n4 = SymergeticsNumber(Fraction(5, 7))
         assert n4.value == Fraction(5, 7)
 
+    @pytest.mark.parametrize(("numerator", "denominator", "expected"), [
+        (Fraction(1, 2), 3, Fraction(1, 6)),
+        ("3/4", 2, Fraction(3, 8)),
+        ("0.1", -2, Fraction(-1, 20)),
+        (1.5, 2, Fraction(3, 4)),
+        (0.1, 2, Fraction.from_float(0.1) / 2),
+        (Fraction(np.int64(2**62), 1), np.int64(3), Fraction(2**62, 3)),
+    ])
+    def test_explicit_denominator(self, numerator, denominator, expected):
+        value = SymergeticsNumber(numerator, denominator).value
+        assert value == expected
+        assert type(value.numerator) is type(value.denominator) is int
+
+    @pytest.mark.parametrize("numerator", [Fraction(1, 2), "3/4", 1.5])
+    def test_zero_denominator(self, numerator):
+        with pytest.raises(ZeroDivisionError):
+            SymergeticsNumber(numerator, 0)
+
     def test_arithmetic_operations(self):
         """Test basic arithmetic operations maintain exact precision."""
         a = SymergeticsNumber(3, 4)  # 3/4
