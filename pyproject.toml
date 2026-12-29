@@ -1,6 +1,6 @@
 [project]
 name = "symergetics"
-version = "1.4.0"
+version = "2026.12.29"
 description = "A comprehensive research analysis and design framework based on Buckminster Fuller's Synergetics"
 readme = "README.md"
 license = { file = "LICENSE" }

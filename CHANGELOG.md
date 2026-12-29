@@ -8,6 +8,12 @@
 - Preserve integer values across mnemonic styles and reject ambiguous digit fragments.
 - Compute number-pattern summaries from all digits even when the bars are sampled.
 
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions for development. Keep existing tags, wheel names and publication records unchanged.
+
 ## 1.4.0 — 2026-11-09
 
 ### Publication flow and literal mathematical code
