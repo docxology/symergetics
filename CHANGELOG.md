@@ -7,10 +7,14 @@
 - Pin sibling commits for suite verification and require full commit IDs for
   release overrides. Keep checkout credentials out of subsequent steps and
   limit hosted artifact uploads to seven days on successful main jobs.
-  Browser diagnostics stay on the runner. Hosted activation remains separate.
+  Browser diagnostics stay on the runner.
 
 ### Fixed
 
+- Restore the configuration, batch and export imports in the visualization
+  demo and verify its real outputs from a temporary directory.
+- Install missing FFmpeg from the Ubuntu archive and verify H.264 encoding
+  before the hosted suite checks out any project.
 - Apply explicit denominators to fractional, string and floating-point numerators.
 - Preserve integer values across mnemonic styles and reject ambiguous digit fragments.
 - Compute number-pattern summaries from all digits even when the bars are sampled.

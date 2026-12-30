@@ -15,17 +15,18 @@ Requirements:
     - symergetics package
 """
 
+import math
 import sys
-import os
 from pathlib import Path
 
 # Add the project root to Python path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-import numpy as np
-import math
 from symergetics.visualization import (
+    batch_visualize,
+    create_visualization_report,
+    export_visualization,
     plot_base_conversion,
     plot_continued_fraction,
     plot_ivm_lattice,
@@ -35,10 +36,11 @@ from symergetics.visualization import (
     plot_primorial_distribution,
     plot_quadray_coordinate,
     plot_scheherazade_pattern,
+    reset_config,
+    set_config,
 )
 from symergetics.core.coordinates import QuadrayCoordinate
 from symergetics.core.numbers import SymergeticsNumber
-from symergetics.computation.primorials import scheherazade_power
 
 
 def demo_geometric_visualizations():
@@ -338,7 +340,7 @@ def main():
         print("DEMO COMPLETED SUCCESSFULLY!")
         print("="*60)
         print("\nSummary of organized visualizations created:")
-        print("✓ Geometric: output/geometric/{polyhedra,coordinates,lattice}/")
+        print("✓ Geometric: output/geometric/{polyhedra,coordinates}/")
         print("✓ Numbers: output/numbers/{palindromes,scheherazade,primorials}/")
         print("✓ Mathematical: output/mathematical/{continued_fractions,base_conversions,pattern_analysis}/")
         print("✓ Batch processing: Files organized by type automatically")
@@ -348,8 +350,8 @@ def main():
         print("├── README.md (explains the structure)")
         print("├── geometric/")
         print("│   ├── polyhedra/     (3D polyhedron visualizations)")
-        print("│   ├── coordinates/   (Quadray coordinate plots)")
-        print("│   └── lattice/       (IVM lattice structures)")
+        print("│   └── coordinates/   (Quadray coordinate plots)")
+        print("├── ivm_lattice_size_3_ascii.txt")
         print("├── numbers/")
         print("│   ├── palindromes/   (Palindromic patterns)")
         print("│   ├── scheherazade/  (Scheherazade analysis)")
@@ -358,7 +360,8 @@ def main():
         print("│   ├── continued_fractions/  (Continued fraction analysis)")
         print("│   ├── base_conversions/     (Number base conversions)")  
         print("│   └── pattern_analysis/     (Mathematical patterns)")
-        print("└── reports/           (Summary reports and exports)")
+        print("├── visualization_report_*.txt (Batch report)")
+        print("└── demo_results.json and demo_summary.txt (Sample exports)")
         print("\nEach subdirectory contains relevant README files explaining the contents.")
 
     except Exception as e:
