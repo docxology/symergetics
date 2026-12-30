@@ -1,6 +1,9 @@
 # Testing
 
-CI (`.github/workflows/verify.yml`) runs tests with an 85% coverage floor, paper validation, renderer regressions, manuscript asset checks, and package build verification.
+The [package workflow](../../.github/workflows/verify.yml) defines an 85%
+coverage floor, paper validation, renderer regressions, manuscript asset checks
+and package build verification. Consult [verification](../verification.md) for
+hosted availability and the full local checks.
 
 Run the local test checks with:
 

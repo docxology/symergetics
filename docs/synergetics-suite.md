@@ -341,7 +341,7 @@ clean release. Optional `--quadmath-root`, `--quadcraft-root` and `--python`
 support non-sibling checkouts and explicit interpreters.
 
 These are **editable-source checks**, not proof of installed wheel/sdist behavior.
-The package workflows produce per-Python artifacts
+The package workflows define per-Python artifacts
 `quadmath-distributions-python-3.11` / `-3.13` and
 `symergetics-distributions-python-3.11` / `-3.13`. Their layout is:
 
@@ -359,11 +359,32 @@ neither passing consumers nor `SOURCE_DATE_EPOCH` promise byte-identical builds
 across arbitrary toolchains. Release evidence must bind the final refs,
 receipts and distributed assets after those gates actually run.
 
-The [suite workflow](../.github/workflows/suite.yml) runs the full profile with
-clean-source enforcement and uploads the receipt plus browser diagnostics.
-Manual dispatch accepts `quadmath_ref`, `symergetics_ref` and `quadcraft_ref`
-branches, tags or commit hashes, so a release can verify a fixed three-repository
-combination instead of moving `main` branches.
+### Hosted verification and fixed releases
+
+Check the [hosted execution status](verification.md) before relying on either
+workflow. The [suite workflow](../.github/workflows/suite.yml) requests the full
+profile with clean-source enforcement for pushes to `main`, PRs targeting `main`
+and Mondays at 06:23 UTC. It uses the symergetics event commit (the merge
+commit for a PR) and the QuadMath and QuadCraft commits in its first step.
+Review and update those pins and their [test cases](../tests/test_workflow_revisions.py)
+together when changing the baseline. A scheduled run checks that combination
+and its current runtime dependencies. It does not track sibling branch tips.
+
+For a fixed release, dispatch the reviewed workflow on `main` and supply
+`quadmath_ref`, `symergetics_ref` and `quadcraft_ref` as full 40-digit hexadecimal
+commit IDs. Resolve tags to the reviewed commits first. Omitted or empty inputs
+use the defaults above. Validation rejects branch names, tags and short IDs
+before checkout. It normalizes hex to lowercase. Review the code at each ID
+before dispatch because verification executes it. Match the receipt's requested
+and actual revisions to the intended release and record the workflow run
+separately. The dispatch commit may differ from the symergetics input.
+
+Both symergetics workflows limit artifact uploads to successful jobs on
+`refs/heads/main` outside PRs, with seven-day retention. Save needed release
+evidence promptly. The suite uploads only its JSON receipt. Browser traces,
+screenshots and console files stay on the runner. The suite requires FFmpeg
+and Chromium system libraries on the runner. It installs Chromium through
+QuadCraft's locked Playwright package without installing system packages.
 
 The documentation stage scans authored Markdown across all three repositories,
 including internal module/game guides and manuscript sources. Dependency,
@@ -373,8 +394,9 @@ same-page or cross-file fragments. This is not an external-URL crawler or
 proof of mathematical claims.
 
 Separate suite stages validate symergetics manuscript structure, source-relative
-figure assets and captions. Its package CI also exercises real-image renderer
-regressions and produces a current PDF artifact. Those gates preserve raster
+figure assets and captions. The package workflow also checks real-image renderer
+regressions and renders the manuscript on both Python versions. Only the 3.13
+job can upload the PDF and validation reports. Those gates preserve raster
 aspect, authored captions and exact file identity; they do not establish
 empirical validity or replace visual inspection.
 

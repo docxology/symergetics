@@ -69,6 +69,7 @@ and dated [receipts](../docs/STATUS.md).
 - [`test_orchestration.py`](test_orchestration.py)
 - [`test_review_regressions.py`](test_review_regressions.py)
 - [`test_suite_orchestration.py`](test_suite_orchestration.py)
+- [`test_workflow_revisions.py`](test_workflow_revisions.py)
 
 ## Contract-focused entrypoints
 

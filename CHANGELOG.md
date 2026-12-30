@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- Pin sibling commits for suite verification and require full commit IDs for
+  release overrides. Keep checkout credentials out of subsequent steps and
+  limit hosted artifact uploads to seven days on successful main jobs.
+  Browser diagnostics stay on the runner. Hosted activation remains separate.
+
 ### Fixed
 
 - Apply explicit denominators to fractional, string and floating-point numerators.
