@@ -106,8 +106,9 @@ then run from this repository:
 python3 verify_suite.py --browser --report /tmp/synergetics-suite-receipt.json
 ```
 
-This requires git, bash, `uv`, Node.js/npm, CMake and a C++17 compiler. It uses
-frozen locks and temporary Python 3.13 environments/native builds without
+This requires git, bash, `uv`, Node.js/npm, CMake and a C++17 compiler. Put
+FFmpeg on `PATH` for QuadMath's H.264 MP4 tests. The suite uses frozen
+locks and temporary Python 3.13 environments/native builds without
 replacing project environments. Schema-2 receipts bind requested/exact revisions
 and before/after input integrity, retaining failed/unexecuted checks. Omit
 `--browser` for the core profile. Release verification uses `--require-clean`

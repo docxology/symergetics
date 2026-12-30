@@ -35,6 +35,7 @@ and dated [receipts](../docs/STATUS.md).
 
 ### Visualization and artifact behavior
 
+- [`test_visualization_demo.py`](test_visualization_demo.py)
 - [`test_ivm_visualization_regressions.py`](test_ivm_visualization_regressions.py)
 - [`test_mega_graphical_abstract.py`](test_mega_graphical_abstract.py)
 - [`test_png_visualizations.py`](test_png_visualizations.py)

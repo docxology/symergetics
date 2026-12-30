@@ -1,10 +1,14 @@
 # Verification — symergetics
 
 Run these checks locally from a clean checkout with uv and Python 3.13.
+Record the revision and results of each check actually run.
+
 The [package](../.github/workflows/verify.yml) and [suite](../.github/workflows/suite.yml)
-workflows describe additional checks. Hosted execution is disabled as reported
-in [issue #46](https://github.com/docxology/symergetics/issues/46). Record the
-revision and results of each check actually run.
+workflows were reactivated on 2026-12-30 UTC. [Suite run 52699066149](https://github.com/docxology/symergetics/actions/runs/52699066149)
+on `0c53d6c5fe8e` stopped before any suite checks because the runner lacked
+`ffmpeg`. See [issue #46](https://github.com/docxology/symergetics/issues/46).
+Check both workflow results and the full suite receipt for the exact revision
+before reporting hosted verification.
 
 ```bash
 export MPLBACKEND=Agg

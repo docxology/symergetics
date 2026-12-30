@@ -62,6 +62,23 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for project, revision in selected.items():
                   print(f"{project}={revision}", file=output)
+      - name: Prepare FFmpeg for QuadMath
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            # Use only the runner's signed Ubuntu archive, before any checkout.
+            ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
+                    -o Dir::Etc::sourceparts=-)
+            sudo -n apt-get "${ubuntu[@]}" -o APT::Get::List-Cleanup=0 update --error-on=any
+            sudo -n DEBIAN_FRONTEND=noninteractive apt-get "${ubuntu[@]}" \
+              install -y --no-install-recommends --no-remove ffmpeg
+          fi
+          probe=$(mktemp "$RUNNER_TEMP/quadmath.XXXXXXXX")
+          trap 'rm -f -- "$probe"' EXIT
+          ffmpeg -nostdin -loglevel error -f lavfi -i color=s=16x16:r=1 \
+            -frames:v 1 -c:v libx264 -pix_fmt yuv420p -f mp4 -y "$probe"
+          test -s "$probe"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: symergetics
         with:
@@ -95,9 +112,8 @@ jobs:
         with:
           node-version-file: QuadCraft/.node-version
           package-manager-cache: false
-      - name: Require runner FFmpeg and install the pinned Python runner
+      - name: Install the pinned Python runner
         run: |
-          ffmpeg -version >/dev/null
           python -I -m pip install --only-binary=:all: uv==0.13.7
       - name: Install locked Chromium tooling
         working-directory: QuadCraft/games/tests/browser

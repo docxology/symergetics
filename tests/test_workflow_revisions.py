@@ -1,6 +1,7 @@
-"""Exercise the pre-checkout selector without a runner, network or checkout."""
+"""Exercise the suite's pre-checkout steps without a runner or network."""
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -86,6 +87,78 @@ def test_invalid_selection_emits_no_revisions(tmp_path, key, value):
     assert result.returncode != 0
     assert key in result.stderr
     assert not output
+
+
+def run_ffmpeg_step(tmp_path, ffmpeg=None):
+    """Run the actual Bash step with no real sudo or package manager on PATH."""
+    steps = SUITE.split("\n      - ")
+    assert "        id: revisions\n" in steps[1]
+    header, script = steps[2].split("        shell: bash\n        run: |\n")
+    assert header == "name: Prepare FFmpeg for QuadMath\n"
+    assert steps[3].startswith("uses: actions/checkout@")
+    assert "sudo" not in "".join(steps[:2] + steps[3:])
+    assert "--with-deps" not in SUITE and "install-deps" not in SUITE
+
+    if not Path("/bin/bash").is_file():
+        pytest.skip("The Ubuntu workflow uses Bash")
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name in ("mktemp", "rm"):
+        (tools / name).symlink_to(shutil.which(name))
+    if ffmpeg:
+        (tools / "ffmpeg").symlink_to(ffmpeg)
+    # Record both privileged requests and inject an installation failure.
+    record = r"""
+    sudo() {
+        printf '%s\n' "$*" >> "$RUNNER_TEMP/requests"
+        [[ " $* " == *" update "* ]] || return 73
+    }
+    """
+    result = subprocess.run(
+        ["/bin/bash", "-c", record + dedent(script)],
+        cwd=tmp_path,
+        env={"PATH": str(tools), "RUNNER_TEMP": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert not list(tmp_path.glob("quadmath.*"))
+    return result
+
+
+def test_missing_ffmpeg_uses_only_ubuntu_and_propagates_install_failure(tmp_path):
+    result = run_ffmpeg_step(tmp_path)
+    assert result.returncode == 73, result.stderr
+    apt = (
+        "apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources "
+        "-o Dir::Etc::sourceparts=-"
+    )
+    assert (tmp_path / "requests").read_text().splitlines() == [
+        f"-n {apt} -o APT::Get::List-Cleanup=0 update --error-on=any",
+        f"-n DEBIAN_FRONTEND=noninteractive {apt} "
+        "install -y --no-install-recommends --no-remove ffmpeg",
+    ]
+
+
+def test_present_ffmpeg_must_produce_an_mp4_without_installing(tmp_path):
+    # An executable can report success without producing any encoded bytes.
+    empty = tmp_path / "empty"
+    empty.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$RUNNER_TEMP/args"\n')
+    empty.chmod(0o700)
+    result = run_ffmpeg_step(tmp_path, empty)
+    assert result.returncode != 0
+    args = (tmp_path / "args").read_text().splitlines()
+    assert args[args.index("-c:v") + 1] == "libx264" and "mp4" in args
+    assert not (tmp_path / "requests").exists()
+
+
+def test_real_ffmpeg_encodes_without_installing(tmp_path):
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("FFmpeg is provisioned by the full suite workflow")
+    result = run_ffmpeg_step(tmp_path, ffmpeg)
+    assert result.returncode == 0, result.stderr
+    assert not (tmp_path / "requests").exists()
 
 
 def test_suite_binds_requested_and_actual_commits():

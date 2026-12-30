@@ -293,8 +293,9 @@ python3 verify_suite.py --browser --report /tmp/synergetics-suite.json
 ```
 
 The [verifier](../verify_suite.py) requires git, bash, uv, Node.js/npm, CMake,
-a C++17 compiler and the media prerequisites of the repository tests. It creates
-temporary locked Python environments and a native Release build, preserving
+and a C++17 compiler. Put FFmpeg with H.264 encoding on `PATH` so QuadMath
+exercises its MP4 tests. The verifier creates temporary locked Python
+environments and a native Release build, preserving
 existing project environments and interpreter pins. `--browser` includes the
 actual 30-game Chromium gate; it requires prepared tooling and never silently
 skips a missing browser. Without that flag, the explicitly labelled `core`
@@ -382,9 +383,13 @@ separately. The dispatch commit may differ from the symergetics input.
 Both symergetics workflows limit artifact uploads to successful jobs on
 `refs/heads/main` outside PRs, with seven-day retention. Save needed release
 evidence promptly. The suite uploads only its JSON receipt. Browser traces,
-screenshots and console files stay on the runner. The suite requires FFmpeg
-and Chromium system libraries on the runner. It installs Chromium through
-QuadCraft's locked Playwright package without installing system packages.
+screenshots and console files stay on the runner.
+
+Before checkout, the suite installs FFmpeg from the Ubuntu archive only if
+`ffmpeg` is missing. It checks both preinstalled and newly installed binaries
+by encoding one H.264 frame to a temporary MP4. The runner must supply
+Chromium's system libraries. QuadCraft's locked Playwright package installs
+the browser without elevated privileges.
 
 The documentation stage scans authored Markdown across all three repositories,
 including internal module/game guides and manuscript sources. Dependency,
