@@ -8,17 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       quadmath_ref:
-        description: QuadMath branch, tag or commit to verify
+        description: Reviewed QuadMath commit (40 hex digits, blank uses the pinned revision)
         type: string
-        default: main
       symergetics_ref:
-        description: symergetics branch, tag or commit to verify
+        description: Reviewed symergetics commit (40 hex digits, blank uses the event commit)
         type: string
-        default: main
       quadcraft_ref:
-        description: QuadCraft branch, tag or commit to verify
+        description: Reviewed QuadCraft commit (40 hex digits, blank uses the pinned revision)
         type: string
-        default: main
   schedule:
     - cron: '23 6 * * 1'
 
@@ -30,44 +27,90 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Validate all three revisions before checkout
+        id: revisions
+        shell: python3 -I {0}
+        run: |
+          import json
+          import os
+          import re
+
+          defaults = {
+              "quadmath": "65abab2d3c15fe3ad711feb2f83bdb8ea0136468",
+              "symergetics": os.environ["GITHUB_SHA"],
+              "quadcraft": "c725af5b7886ac0eb7c16981790ad18bae7e040a",
+          }
+          inputs = {}
+          if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                  inputs = json.load(event).get("inputs") or {}
+
+          selected = {}
+          for project, default in defaults.items():
+              key = f"{project}_ref"
+              value = inputs.get(key, "")
+              if value == "":
+                  value = default
+              if (
+                  not isinstance(value, str)
+                  or not re.fullmatch(r"[0-9a-fA-F]{40}", value)
+                  or value == "0" * 40
+              ):
+                  raise SystemExit(f"{key} requires a full commit ID")
+              selected[project] = value.lower()
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for project, revision in selected.items():
+                  print(f"{project}={revision}", file=output)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: symergetics
         with:
           path: symergetics
-          ref: ${{ inputs.symergetics_ref || github.sha }}
+          ref: ${{ steps.revisions.outputs.symergetics }}
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: quadmath
         with:
           repository: docxology/QuadMath
-          ref: ${{ inputs.quadmath_ref || 'main' }}
+          ref: ${{ steps.revisions.outputs.quadmath }}
           path: QuadMath
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: quadcraft
         with:
           repository: docxology/QuadCraft
-          ref: ${{ inputs.quadcraft_ref || 'main' }}
+          ref: ${{ steps.revisions.outputs.quadcraft }}
           path: QuadCraft
+          persist-credentials: false
+      - name: Reject mismatched checkout commits before using repository files
+        if: >-
+          steps.symergetics.outputs.commit != steps.revisions.outputs.symergetics ||
+          steps.quadmath.outputs.commit != steps.revisions.outputs.quadmath ||
+          steps.quadcraft.outputs.commit != steps.revisions.outputs.quadcraft
+        run: exit 1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: QuadCraft/.node-version
-      - name: Install verification prerequisites
+          package-manager-cache: false
+      - name: Require runner FFmpeg and install the pinned Python runner
         run: |
-          python -m pip install uv==0.13.7
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -version >/dev/null
+          python -I -m pip install --only-binary=:all: uv==0.13.7
       - name: Install locked Chromium tooling
         working-directory: QuadCraft/games/tests/browser
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install chromium
       - name: Verify actual repositories and runtimes
         env:
           BROWSER_DIAGNOSTICS_DIR: ${{ runner.temp }}/browser-diagnostics
-          QUADMATH_REF: ${{ inputs.quadmath_ref || 'main' }}
-          SYMERGETICS_REF: ${{ inputs.symergetics_ref || github.sha }}
-          QUADCRAFT_REF: ${{ inputs.quadcraft_ref || 'main' }}
+          npm_config_ignore_scripts: 'true'
+          QUADMATH_REF: ${{ steps.revisions.outputs.quadmath }}
+          SYMERGETICS_REF: ${{ steps.revisions.outputs.symergetics }}
+          QUADCRAFT_REF: ${{ steps.revisions.outputs.quadcraft }}
           QUADMATH_REVISION: ${{ steps.quadmath.outputs.commit }}
           SYMERGETICS_REVISION: ${{ steps.symergetics.outputs.commit }}
           QUADCRAFT_REVISION: ${{ steps.quadcraft.outputs.commit }}
@@ -76,16 +119,11 @@ jobs:
             --quadmath-ref "$QUADMATH_REF" --quadmath-expected-revision "$QUADMATH_REVISION" \
             --symergetics-ref "$SYMERGETICS_REF" --symergetics-expected-revision "$SYMERGETICS_REVISION" \
             --quadcraft-ref "$QUADCRAFT_REF" --quadcraft-expected-revision "$QUADCRAFT_REVISION" \
-            --report '${{ runner.temp }}/suite-receipt.json'
+            --report "$RUNNER_TEMP/suite-receipt.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: suite-execution-receipt
           path: ${{ runner.temp }}/suite-receipt.json
+          retention-days: 7
           if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: suite-browser-diagnostics
-          path: ${{ runner.temp }}/browser-diagnostics
-          if-no-files-found: warn

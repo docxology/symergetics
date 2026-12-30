@@ -23,48 +23,42 @@ jobs:
       UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - name: Install reproducible runner
-        run: python -m pip install uv==0.13.7
+        run: |
+          python -I -m pip install --only-binary=:all: uv==0.13.7
       - name: Install locked scientific and test dependencies
-        run: uv sync --frozen --python '${{ matrix.python }}' --extra scientific --extra test
+        run: uv sync --locked --python '${{ matrix.python }}' --extra scientific --extra test
       - name: Tests and coverage gate
-        run: uv run --frozen python -m pytest tests/ -q -o 'addopts=--strict-markers --strict-config --cov=symergetics --cov-report=term-missing --cov-fail-under=85'
+        run: uv run --no-sync python -m pytest tests/ -q -o 'addopts=--strict-markers --strict-config --cov=symergetics --cov-report=term-missing --cov-fail-under=85'
       - name: Paper source-path and caption controls
-        run: uv run --frozen python -m unittest discover -s paper/validation -p test_validate_paper.py
+        run: uv run --no-sync python -m unittest discover -s paper/validation -p test_validate_paper.py
       - name: Real-image renderer regressions
-        run: uv run --frozen --with 'reportlab>=4.0.0' --with 'markdown>=3.4.0' --with 'pyyaml>=6.0.0' --with 'matplotlib>=3.5.0' --with 'pypdf>=5.0.0' python -m unittest discover -s paper/render -p test_renderer.py
+        run: uv run --no-sync --with 'reportlab>=4.0.0' --with 'markdown>=3.4.0' --with 'pyyaml>=6.0.0' --with 'pypdf>=5.0.0' python -m unittest discover -s paper/render -p test_renderer.py
       - name: Verify actual manuscript assets
         run: |
-          uv run --frozen python paper/validation/validate_paper.py --paper-dir paper --output "$RUNNER_TEMP/symergetics-paper-validation.md"
-          uv run --frozen python paper/validation/check_images.py --paper-dir paper --output "$RUNNER_TEMP/symergetics-paper-images.md"
+          uv run --no-sync python paper/validation/validate_paper.py --paper-dir paper --output "$RUNNER_TEMP/symergetics-paper-validation.md"
+          uv run --no-sync python paper/validation/check_images.py --paper-dir paper --output "$RUNNER_TEMP/symergetics-paper-images.md"
       - name: Render the actual paper
-        run: uv run --frozen --with 'reportlab>=4.0.0' --with 'markdown>=3.4.0' --with 'pyyaml>=6.0.0' --with 'matplotlib>=3.5.0' python paper/render/run_render.py --paper-dir paper --output-dir "$RUNNER_TEMP/symergetics-paper" --output symergetics-main.pdf
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.python == '3.13'
-        with:
-          name: symergetics-current-manuscript
-          path: |
-            ${{ runner.temp }}/symergetics-paper/symergetics-main.pdf
-            ${{ runner.temp }}/symergetics-paper-validation.md
-            ${{ runner.temp }}/symergetics-paper-images.md
-          if-no-files-found: error
+        run: uv run --no-sync --with 'reportlab>=4.0.0' --with 'markdown>=3.4.0' --with 'pyyaml>=6.0.0' python paper/render/run_render.py --paper-dir paper --output-dir "$RUNNER_TEMP/symergetics-paper" --output symergetics-main.pdf
       - name: Exercise every standalone scientific demo
-        run: uv run --frozen --extra scientific --extra test python run.py --examples-only
+        run: uv run --no-sync python run.py --examples-only
       - name: Build wheel, source archive and source-rebuilt wheel with toolchain evidence
         run: |
           package_dir="$RUNNER_TEMP/symergetics-package"
           mkdir -p "$package_dir/original" "$package_dir/rebuilt" "$package_dir/proof" "$package_dir/source"
           uv --version > "$package_dir/proof/runner.txt"
           python --version >> "$package_dir/proof/runner.txt"
-          python -m pip freeze > "$package_dir/proof/runner-packages.txt"
+          python -I -c 'from importlib.metadata import version; print("pip==" + version("pip"), "uv==" + version("uv"), sep="\n")' > "$package_dir/proof/runner-packages.txt"
           uv venv --python '${{ matrix.python }}' "$RUNNER_TEMP/symergetics-builder"
           python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml","rb"))["build-system"]["requires"]))' > "$package_dir/proof/build-requirements.txt"
           uv pip install --python "$RUNNER_TEMP/symergetics-builder/bin/python" -r "$package_dir/proof/build-requirements.txt"
-          uv pip freeze --python "$RUNNER_TEMP/symergetics-builder/bin/python" > "$package_dir/proof/build-toolchain.txt"
-          uv export --frozen --no-dev --no-emit-project --no-header --format requirements-txt --output-file "$package_dir/proof/runtime-constraints.txt"
+          uv pip list --format freeze --python "$RUNNER_TEMP/symergetics-builder/bin/python" > "$package_dir/proof/build-toolchain.txt"
+          uv export --locked --no-dev --no-emit-project --no-header --format requirements-txt --output-file "$package_dir/proof/runtime-constraints.txt"
           uv build --no-build-isolation --python "$RUNNER_TEMP/symergetics-builder/bin/python" --wheel --sdist --out-dir "$package_dir/original"
           tar -xzf "$package_dir"/original/*.tar.gz -C "$package_dir/source"
           uv build --no-build-isolation --python "$RUNNER_TEMP/symergetics-builder/bin/python" --wheel --out-dir "$package_dir/rebuilt" "$package_dir"/source/*
@@ -78,7 +72,7 @@ jobs:
             environment="$RUNNER_TEMP/symergetics-$kind"
             uv venv --python '${{ matrix.python }}' "$environment"
             uv pip install --python "$environment/bin/python" --constraint "$package_dir/proof/runtime-constraints.txt" "$package_dir/$kind"/*.whl
-            uv pip freeze --python "$environment/bin/python" > "$package_dir/proof/$kind-installed.txt"
+            uv pip list --format freeze --python "$environment/bin/python" > "$package_dir/proof/$kind-installed.txt"
             "$environment/bin/python" -I - "$expected_version" > "$package_dir/proof/$kind-consumer.json" <<'PY'
           import json, sys
           from importlib.metadata import version
@@ -110,11 +104,32 @@ jobs:
           PY
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && matrix.python == '3.13'
+        with:
+          name: symergetics-current-manuscript
+          path: |
+            ${{ runner.temp }}/symergetics-paper/symergetics-main.pdf
+            ${{ runner.temp }}/symergetics-paper-validation.md
+            ${{ runner.temp }}/symergetics-paper-images.md
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: symergetics-distributions-python-${{ matrix.python }}
           path: |
-            ${{ runner.temp }}/symergetics-package/original
-            ${{ runner.temp }}/symergetics-package/rebuilt
-            ${{ runner.temp }}/symergetics-package/proof
+            ${{ runner.temp }}/symergetics-package/original/*.whl
+            ${{ runner.temp }}/symergetics-package/original/*.tar.gz
+            ${{ runner.temp }}/symergetics-package/rebuilt/*.whl
+            ${{ runner.temp }}/symergetics-package/proof/runner.txt
+            ${{ runner.temp }}/symergetics-package/proof/runner-packages.txt
+            ${{ runner.temp }}/symergetics-package/proof/build-requirements.txt
+            ${{ runner.temp }}/symergetics-package/proof/build-toolchain.txt
+            ${{ runner.temp }}/symergetics-package/proof/runtime-constraints.txt
+            ${{ runner.temp }}/symergetics-package/proof/sha256.txt
+            ${{ runner.temp }}/symergetics-package/proof/original-installed.txt
+            ${{ runner.temp }}/symergetics-package/proof/rebuilt-installed.txt
+            ${{ runner.temp }}/symergetics-package/proof/original-consumer.json
+            ${{ runner.temp }}/symergetics-package/proof/rebuilt-consumer.json
+          retention-days: 7
           if-no-files-found: error
