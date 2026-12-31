@@ -56,6 +56,13 @@ preserved by project policy, not a claim of platform-enforced immutability.
 
 Start with the [tutorial](docs/tutorials/index.md) or [cookbook](docs/api-cookbook-recipes.md).
 
+### Optional documentation tools
+
+Sphinx and Docutils require Python 3.13 or later in this project. To
+check the locked toolchain from a checkout, run
+`uv run --isolated --locked --python 3.13 --extra docs sphinx-build --version`.
+The library and its tests still support Python 3.11 and 3.12.
+
 ## Scientific poster sections
 
 The existing `create_mega_graphical_abstract` API now has keyword-only
